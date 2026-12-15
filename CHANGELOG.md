@@ -1,12 +1,18 @@
-## v2.1.2-public.3 (2026-12-15)
+## v2.1.3-public.4 (2026-12-15)
 
-- 同步私库 v2.1.2：test_smoke --data 透传修复（CLI 路径显式传参子进程）——公开版补丁与私库版自本版起**同源**（此前 Mac 侧补丁文本退出，以私库实现为准）
-- 如实登记遗留半缺陷（私库同有）：validate_data 的 --data 语义=文件路径，透传目录会 IsADirectoryError；环境变量 XIANBUSY_EXPCLAIM_DATA 路径不受影响，15/15 SMOKE OK 实跑；README 快速开始临时改环境变量用法，待 v2.1.3 对齐
-- sample-data 同步 v2.1.2 脱敏重生成
+- 同步私库 v2.1.3（方案②）：validate_data --data 目录/文件自适应（目录自动拼 invoices_full.json），上版登记的 CLI 半缺陷闭环
+- sample-data 按 v2.1.3 脱敏重生成；CLI --data 目录路径 15/15 SMOKE OK 实跑
+- 边角登记：经 test_smoke 传**文件路径**会挂在 gen_plan 侧（其 --data 仅收目录，自适应未覆盖 gen_plan）；主用例=目录，README 用法即目录
 
 # CHANGELOG — xianbusy-expclaim-skill
 
 版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
+
+## v2.1.3 (2026-12-15)
+
+**修 bug（Mac 端收口四检暴露的半缺陷，方案②）**
+- `validate_data.py --data` 语义对齐：接受**目录或文件路径自适应**（目录时自动拼 `invoices_full.json`），与 gen_plan/common 的目录语义一致。此前 test_smoke 透传目录会撞 `[1/3] IsADirectoryError`（gen_plan 收目录正常）。
+- test_smoke 透传保持原样（继续传目录）。环境变量路径不受影响的结论经 Mac 端四检确认；CLI 路径现纳入固定验证项。
 
 ## v2.1.2 (2026-12-15)
 

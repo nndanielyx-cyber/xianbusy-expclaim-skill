@@ -26,10 +26,12 @@ DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--data', default='', help='invoices_full.json 文件路径；缺省取用户数据目录')
+    ap.add_argument('--data', default='', help='数据目录或 invoices_full.json 文件路径（自适应）；缺省取用户数据目录')
     ap.add_argument('--root', default='', help='提供则校验 _source 文件存在性')
     args = ap.parse_args()
     path = args.data or common.data_file()
+    if os.path.isdir(path):   # v2.1.3: 兼容目录语义（与 gen_plan/common 的 --data 对齐）
+        path = os.path.join(path, 'invoices_full.json')
     data = common.load_json(path)
     errs, warns = [], []
     seen_no = Counter()

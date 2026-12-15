@@ -10,9 +10,9 @@
 1. 把本仓整个目录作为 skill 安装到你的 Agent（SKILL.md 即入口）。
 2. 自带虚构演示数据集 `sample-data/`，开箱即可回归验证：
    ```bash
-   XIANBUSY_EXPCLAIM_DATA=<本仓>/sample-data python scripts/test_smoke.py
+   python scripts/test_smoke.py --data <本仓>/sample-data
    # 预期：[3/3] 15 项断言全部通过 … SMOKE OK
-   # （--data CLI 用法待 v2.1.3：当前版本 validate_data 的 --data 语义=文件路径，传目录会报错）
+   # （v2.1.3 起 --data 自适应目录/文件；环境变量 XIANBUSY_EXPCLAIM_DATA 仍可用）
    ```
 3. 适配你自己的环境（三步，详见 脱敏说明.md）：
    - `scripts/config.json`：把占位 hex ID 换成你 EKP 里的科目/发票类型 ID
