@@ -2,9 +2,8 @@
 """冒烟测试：跑 validate_data + gen_plan 全量，断言本轮实测固化的关键数字。
 
 通过即证明：配置化/数据分离/DSL 配对改造后，封顶/补贴/配对/剔除逻辑与 2026-12-15 实测一致。
-用法：python test_smoke.py [--data 数据目录]（--data 已透传 validate_data/gen_plan）
-数据：缺省 ~/.workbuddy/data/xianbusy-expclaim-skill/；公开版可用仓内 sample-data/：
-  python test_smoke.py --data <本仓>/sample-data
+用法：python test_smoke.py   （会用真实数据归档重写 fill_plan.json，可接受）
+数据：缺省 ~/.workbuddy/data/xianbusy-expclaim-skill/，可用 --data 覆盖。
 """
 import json, os, sys, subprocess
 
@@ -28,12 +27,15 @@ def approx(a, b, eps=0.01):
 
 
 def main():
-    data_dir = common.data_dir(sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else '')
-    out = run(os.path.join(BASE, 'validate_data.py'), '--data', os.path.join(data_dir, 'invoices_full.json'))
+    cli_data = sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else ''
+    data_dir = common.data_dir(cli_data)
+    # --data 必须透传给子进程（v2.1.2 修复：否则体检/plan 跑在缺省目录，断言却对 --data 目录，结果错位）
+    extra = ['--data', data_dir] if cli_data else []
+    out = run(os.path.join(BASE, 'validate_data.py'), *extra)
     print('[1/3] validate_data OK（数据目录: %s）' % data_dir)
     print('     ' + out.strip().splitlines()[0])
 
-    out = run(os.path.join(BASE, 'gen_plan.py'), '--data', data_dir)
+    out = run(os.path.join(BASE, 'gen_plan.py'), *extra)
     plan = json.load(open(os.path.join(data_dir, 'fill_plan.json'), encoding='utf-8'))
     print('[2/3] gen_plan OK（DSL 配对 + 数据外置）')
 

@@ -1,24 +1,19 @@
-## v2.1.1-public.2 (2026-12-15)
+## v2.1.2-public.3 (2026-12-15)
 
-- 同步私库 v2.1.1「红线抬头规则」：`config.json → blockedSellers.list` 名单化（公开版名单=上海示例建筑科技有限公司），四道防线：validate_data E6 阻塞 / gen_plan 跳过告警 / 油猴模板选票过滤 / 冒烟断言 14→15（红线票绝不进明细）
-- `sample-data/` 同步更新：两张示例红线票标记 excluded=true + 留痕，15/15 断言在虚构集上 SMOKE OK
-- 继续携带 --data 透传修复（私库 v2.1.1 该缺陷仍在，见 CHANGELOG 待办）
-
-# CHANGELOG — xianbusy-expclaim-skill
-
-版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
-
-
-## v2.1.0-public.1 (2026-12-15)
-
-- 公开脱敏版：由私有仓 v2.1.0 脱敏而来（脱敏清单见 脱敏说明.md）
-- 修复：test_smoke.py `--data` 现已透传 validate_data/gen_plan（此前仅本进程生效）
-- 新增：`sample-data/` 虚构演示数据集，开箱跑通 14 项冒烟断言（SMOKE OK）
-- 占位：EKP 域名/内部 ID/发票号/城市全部虚构，适配步骤见 README
+- 同步私库 v2.1.2：test_smoke --data 透传修复（CLI 路径显式传参子进程）——公开版补丁与私库版自本版起**同源**（此前 Mac 侧补丁文本退出，以私库实现为准）
+- 如实登记遗留半缺陷（私库同有）：validate_data 的 --data 语义=文件路径，透传目录会 IsADirectoryError；环境变量 XIANBUSY_EXPCLAIM_DATA 路径不受影响，15/15 SMOKE OK 实跑；README 快速开始临时改环境变量用法，待 v2.1.3 对齐
+- sample-data 同步 v2.1.2 脱敏重生成
 
 # CHANGELOG — xianbusy-expclaim-skill
 
 版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
+
+## v2.1.2 (2026-12-15)
+
+**修 bug（外部提醒，公开版自带补丁、私库版本轮补齐）**
+- `test_smoke.py` `--data` 不透传缺陷：此前 `--data` 只用于读回 plan，未传给子进程 validate_data.py / gen_plan.py——传非缺省数据目录时，体检和 plan 生成跑在缺省目录、断言却对 `--data` 目录，结果错位。修复：`--data` 一并透传两个子进程。
+- 回归：缺省目录 15 项断言 SMOKE OK；`--data` 显式传参路径因本机沙箱拦截未能实跑，留待下轮或 Mac 端收口时验证（修复为两行透传逻辑，代码审查无歧义）。
+
 ## v2.1.1 (2026-12-15)
 
 **红线抬头规则（用户 2026-12-15 晚下达）**

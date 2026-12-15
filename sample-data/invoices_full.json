@@ -22,7 +22,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b",
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3",
   "excluded": true,
   "excludedNote": "红线抬头（上海示例建筑）2026-12-15 规则：绝不进 EKP"
  },
@@ -49,7 +49,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b",
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3",
   "excluded": true,
   "excludedNote": "红线抬头（上海示例建筑）2026-12-15 规则：绝不进 EKP"
  },
@@ -76,7 +76,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000008",
@@ -103,7 +103,7 @@
    "北京"
   ],
   "nights": 1,
-  "invTypeId": "e0f51568a2ba836283491049ec835e16"
+  "invTypeId": "e0c169f7885edbb5a66df18d3ef47dd8"
  },
  {
   "no": "26000000000000000001",
@@ -129,7 +129,7 @@
    "北京"
   ],
   "nights": 1,
-  "invTypeId": "e0fa7be7f9872af0781096bbe5bb18ca"
+  "invTypeId": "e00d590fbf399dfa9b9d55aa750f915d"
  },
  {
   "no": "26000000000000000002",
@@ -155,7 +155,7 @@
    "北京"
   ],
   "nights": 1,
-  "invTypeId": "e0f51568a2ba836283491049ec835e16"
+  "invTypeId": "e0c169f7885edbb5a66df18d3ef47dd8"
  },
  {
   "no": "26000000000000000011",
@@ -183,7 +183,7 @@
    "北原"
   ],
   "nights": 1,
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000013",
@@ -212,7 +212,7 @@
   ],
   "nights": 1,
   "nightsNote": "商家填成两间,实为一晚",
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000014",
@@ -241,7 +241,7 @@
   ],
   "nights": 2,
   "nightsNote": "商家填错,实为两晚",
-  "invTypeId": "e0fa7be7f9872af0781096bbe5bb18ca"
+  "invTypeId": "e00d590fbf399dfa9b9d55aa750f915d"
  },
  {
   "no": "26000000000000000039",
@@ -266,7 +266,7 @@
    "滨城"
   ],
   "nights": 1,
-  "invTypeId": "e0f51568a2ba836283491049ec835e16"
+  "invTypeId": "e0c169f7885edbb5a66df18d3ef47dd8"
  },
  {
   "no": "26000000000000000042",
@@ -319,7 +319,7 @@
    "滨城"
   ],
   "nights": 4,
-  "invTypeId": "e0f51568a2ba836283491049ec835e16"
+  "invTypeId": "e0c169f7885edbb5a66df18d3ef47dd8"
  },
  {
   "no": "26000000000000000056",
@@ -347,7 +347,7 @@
    "溪山"
   ],
   "nights": 1,
-  "invTypeId": "e0f51568a2ba836283491049ec835e16"
+  "invTypeId": "e0c169f7885edbb5a66df18d3ef47dd8"
  },
  {
   "no": "26000000000000000057",
@@ -375,7 +375,7 @@
    "溪山"
   ],
   "nights": 1,
-  "invTypeId": "e0fa7be7f9872af0781096bbe5bb18ca"
+  "invTypeId": "e00d590fbf399dfa9b9d55aa750f915d"
  },
  {
   "no": "26000000000000000060",
@@ -401,7 +401,7 @@
    "凤城"
   ],
   "nights": 1,
-  "invTypeId": "e0fa7be7f9872af0781096bbe5bb18ca"
+  "invTypeId": "e00d590fbf399dfa9b9d55aa750f915d"
  },
  {
   "no": "",
@@ -502,7 +502,7 @@
    "南屏"
   ],
   "nights": 1,
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000020",
@@ -528,7 +528,7 @@
    "南屏"
   ],
   "nights": 1,
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000023",
@@ -554,7 +554,7 @@
    "南屏"
   ],
   "nights": 1,
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000059",
@@ -580,7 +580,7 @@
    "白石",
    "溪山"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000018",
@@ -605,7 +605,7 @@
   "cities": [
    "凤城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000017",
@@ -630,7 +630,7 @@
   "cities": [
    "凤城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000022",
@@ -657,7 +657,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000021",
@@ -684,7 +684,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000027",
@@ -709,7 +709,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000026",
@@ -734,7 +734,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000025",
@@ -761,7 +761,7 @@
    "白石",
    "溪山"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000024",
@@ -788,7 +788,7 @@
    "白石",
    "溪山"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "",
@@ -859,7 +859,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000029",
@@ -884,7 +884,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -955,7 +955,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000004",
@@ -980,7 +980,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -1057,7 +1057,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000031",
@@ -1084,7 +1084,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -1155,7 +1155,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000032",
@@ -1180,7 +1180,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -1251,7 +1251,7 @@
   "cities": [
    "凤城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000061",
@@ -1276,7 +1276,7 @@
   "cities": [
    "凤城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -1347,7 +1347,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000034",
@@ -1372,7 +1372,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "",
@@ -1424,7 +1424,7 @@
    "白石",
    "溪山"
   ],
-  "invTypeId": "e09d173e7139fd8373449225db0e8d60"
+  "invTypeId": "e0bad8e518422979cc686e3665148268"
  },
  {
   "no": "26000000000000000058",
@@ -1451,7 +1451,7 @@
    "白石",
    "溪山"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000016",
@@ -1476,7 +1476,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000045",
@@ -1500,7 +1500,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000048",
@@ -1524,7 +1524,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000049",
@@ -1548,7 +1548,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000050",
@@ -1572,7 +1572,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000051",
@@ -1596,7 +1596,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000009",
@@ -1622,7 +1622,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000010",
@@ -1646,7 +1646,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000012",
@@ -1670,7 +1670,7 @@
   "cities": [
    "北京"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000015",
@@ -1696,7 +1696,7 @@
    "云溪",
    "北原"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000035",
@@ -1720,7 +1720,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000036",
@@ -1744,7 +1744,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000037",
@@ -1768,7 +1768,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000038",
@@ -1793,7 +1793,7 @@
    "南屏"
   ],
   "_refundOf": "G8961 上海虹桥→望州南 11-24",
-  "invTypeId": "e092bfbecc0eae491ee04359ced05af4"
+  "invTypeId": "e08685fceaf9787f6cd9c562b1a35bdc"
  },
  {
   "no": "26000000000000000046",
@@ -1816,7 +1816,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000047",
@@ -1839,7 +1839,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e02324addf902847b0e59961f0e7a8d3"
  },
  {
   "no": "26000000000000000052",
@@ -1863,7 +1863,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000053",
@@ -1887,7 +1887,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000054",
@@ -1911,7 +1911,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000062",
@@ -1935,7 +1935,7 @@
   "cities": [
    "南屏"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000063",
@@ -1959,7 +1959,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000064",
@@ -1983,7 +1983,7 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e04e1b8f169e75d60073c51fb184c05f"
+  "invTypeId": "e0cf5ca20f23d995483f29e4382a82cc"
  },
  {
   "no": "26000000000000000065",
@@ -2008,7 +2008,7 @@
    "南屏"
   ],
   "_refundOf": "D2287 望州南→南屏 11-24",
-  "invTypeId": "e092bfbecc0eae491ee04359ced05af4"
+  "invTypeId": "e08685fceaf9787f6cd9c562b1a35bdc"
  },
  {
   "no": "",
@@ -2276,6 +2276,6 @@
    "溪山"
   ],
   "nights": 1,
-  "invTypeId": "e034f370b6bac6b05069257eeb573e89"
+  "invTypeId": "e0e67495859b972ea04c94f99e85fcc5"
  }
 ]
