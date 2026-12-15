@@ -1,11 +1,11 @@
 ---
 name: xianbusy-expclaim-skill
-version: 2.1.3
+version: 2.1.4
 description: 差旅报销全流程（阶段一整理发票 + 阶段二 EKP 填报），两阶段可独立执行也可一条龙。当用户说「整理发票」「发票整理」「按行程归档」「识别发票」「核对佐证」时执行阶段一：把一批报销发票/票据（PDF/图片）整理成结构化数据并按出差行程归档，配对佐证材料。当用户说「填写报销」「报差旅」「EKP 报销」「填报销单」「暂存报销单」时执行阶段二：按行程把发票明细填入 EKP 报销系统（ekp.example.com）、上传行级附件并暂存，提交由用户本人核对后点击。若用户说「报销一条龙」则两阶段连跑。
 agent_created: true
 ---
 
-# 差旅报销一条龙（xianbusy-expclaim-skill v2.1.3）
+# 差旅报销一条龙（xianbusy-expclaim-skill v2.1.4）
 
 > 版本与回滚：见 `CHANGELOG.md`。改标准只改 `scripts/config.json`；升级前先看变更日志，出问题按日志回滚到旧版 zip / git tag。
 

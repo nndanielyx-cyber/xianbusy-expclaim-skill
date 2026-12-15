@@ -23,6 +23,11 @@ def config():
 
 def data_dir(cli=''):
     if cli:
+        cli = cli.replace('\\', '/')
+        # v2.1.4: 目录语义为主，误传文件路径（.json 或实际存在的文件）则取其所在目录，
+        # gen_plan/gen_fill/gen_v4/gen_verify/gen_patch/test_smoke 全部经由本函数自动兼容
+        if cli.lower().endswith('.json') or os.path.isfile(cli):
+            cli = os.path.dirname(cli) or '.'
         return cli
     env = os.environ.get(DATA_ENV)
     if env:

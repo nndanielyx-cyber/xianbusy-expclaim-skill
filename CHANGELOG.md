@@ -1,12 +1,18 @@
-## v2.1.3-public.4 (2026-12-15)
+## v2.1.4-public.5 (2026-12-15)
 
-- 同步私库 v2.1.3（方案②）：validate_data --data 目录/文件自适应（目录自动拼 invoices_full.json），上版登记的 CLI 半缺陷闭环
-- sample-data 按 v2.1.3 脱敏重生成；CLI --data 目录路径 15/15 SMOKE OK 实跑
-- 边角登记：经 test_smoke 传**文件路径**会挂在 gen_plan 侧（其 --data 仅收目录，自适应未覆盖 gen_plan）；主用例=目录，README 用法即目录
+- 同步私库 v2.1.4：`common.py → data_dir()` 公共入口目录/文件自适应——`--data` 四态语义统一（CLI 目录 / CLI 文件路径 / 环境变量 / 缺省），一处修全链（gen_plan/gen_fill/gen_v4/gen_verify/gen_patch/test_smoke 全部对齐）
+- 上版登记的「文件路径输入挂 gen_plan 侧」边角闭环；Mac 端四态实跑各 15/15 SMOKE OK（公开版虚构集含文件路径态）
+- CLI 路径验证自本版起由挂账转**常态验证项**
 
 # CHANGELOG — xianbusy-expclaim-skill
 
 版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
+
+## v2.1.4 (2026-12-15)
+
+**修 bug（Mac 端收口发现的边角，公共入口一处修全链）**
+- `common.py → data_dir()` 目录/文件路径自适应：`--data` 传 `.json` 文件路径或实际存在的文件时自动取其所在目录。gen_plan/gen_fill/gen_v4/gen_verify/gen_patch/test_smoke 全部经此函数，**一处修全链对齐**，不再逐脚本打补丁。
+- validate_data（v2.1.3 已自适应）不受影响；缺省数据目录解析逻辑不变。
 
 ## v2.1.3 (2026-12-15)
 
