@@ -1,11 +1,11 @@
 ---
 name: xianbusy-expclaim-skill
-version: 2.1.0
+version: 2.1.1
 description: 差旅报销全流程（阶段一整理发票 + 阶段二 EKP 填报），两阶段可独立执行也可一条龙。当用户说「整理发票」「发票整理」「按行程归档」「识别发票」「核对佐证」时执行阶段一：把一批报销发票/票据（PDF/图片）整理成结构化数据并按出差行程归档，配对佐证材料。当用户说「填写报销」「报差旅」「EKP 报销」「填报销单」「暂存报销单」时执行阶段二：按行程把发票明细填入 EKP 报销系统（ekp.example.com）、上传行级附件并暂存，提交由用户本人核对后点击。若用户说「报销一条龙」则两阶段连跑。
 agent_created: true
 ---
 
-# 差旅报销一条龙（xianbusy-expclaim-skill v2.1.0）
+# 差旅报销一条龙（xianbusy-expclaim-skill v2.1.1）
 
 > 版本与回滚：见 `CHANGELOG.md`。改标准只改 `scripts/config.json`；升级前先看变更日志，出问题按日志回滚到旧版 zip / git tag。
 
@@ -184,6 +184,7 @@ PY="C:/Users/ql-73-yin-x/.workbuddy/binaries/python/versions/3.13.12/python.exe"
 ## 硬规则（全部实测固化，勿改动）
 
 - 业务招待费整类不进系统、不传任何文件；加油/通行/租车归「差旅费-交通」。
+- 🚫 **红线抬头**：发票抬头（销方名称或文件名）含「上海示例建筑」等 blockedSellers 字样的**绝对不进 EKP**——不填明细、不传附件、不计附件数（规则 2026-12-15）。四道防线：validate_data E6 阻塞、gen_plan 跳过并打印🚫、油猴面板选票过滤、冒烟断言。名单在 `config.json → blockedSellers`，新增黑名单只改那里。
 - 核销项目名称 = 表头报销内容（`docContent` → `fsExpenseRelateProDetail_Form[0].fdProjectName`）。
 - 明细行出发地/到达地一律填「上海」；普通发票行用途=费用类型名称；补贴行用途=出差补贴。
 - 金额口径：报销额=价税合计；有单列税的票填税额，无单列税的留空。

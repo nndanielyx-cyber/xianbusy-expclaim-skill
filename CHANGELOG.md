@@ -1,13 +1,19 @@
-## v2.1.0-public.1 (2026-12-15)
+## v2.1.1-public.2 (2026-12-15)
 
-- 公开脱敏版：由私有仓 v2.1.0 脱敏而来（脱敏清单见 脱敏说明.md）
-- 修复：test_smoke.py `--data` 现已透传 validate_data/gen_plan（此前仅本进程生效）
-- 新增：`sample-data/` 虚构演示数据集，开箱跑通 14 项冒烟断言（SMOKE OK）
-- 占位：EKP 域名/内部 ID/发票号/城市全部虚构，适配步骤见 README
+- 同步私库 v2.1.1「红线抬头规则」：`config.json → blockedSellers.list` 名单化（公开版名单=上海示例建筑科技有限公司），四道防线：validate_data E6 阻塞 / gen_plan 跳过告警 / 油猴模板选票过滤 / 冒烟断言 14→15（红线票绝不进明细）
+- `sample-data/` 同步更新：两张示例红线票标记 excluded=true + 留痕，15/15 断言在虚构集上 SMOKE OK
+- 继续携带 --data 透传修复（私库 v2.1.1 该缺陷仍在，见 CHANGELOG 待办）
 
 # CHANGELOG — xianbusy-expclaim-skill
 
 版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
+
+## v2.1.1 (2026-12-15)
+
+**红线抬头规则（用户 2026-12-15 晚下达）**
+- 新规则：发票抬头（销方名称或文件名）含「上海示例建筑」字样的发票**绝对不进 EKP**——不填明细、不传附件、不计附件数。名单配置化：`config.json → blockedSellers.list`。
+- 四道防线落地：① validate_data.py 新增 E6（未标记 excluded 的红线票直接 ERROR 阻塞填报）；② gen_plan.py 命中即跳过并打印 🚫 告警（匹配 seller+_source，防卖家字段缺失漏网）；③ 油猴模板选票过滤加 `isBlockedSeller`；④ test_smoke 断言 p001/p002 与任何示例建筑票不进计划（14→15 项）。
+- 数据处置：现存 2 张示例建筑票（p001 ¥1005 / p002 ¥548，T3，类别=其他）核实**从未进过 EKP**——本被「业务招待费整类排除」规则挡掉；现显式标记 excluded=true + excludedNote 留痕。7 张已暂存单据不受影响（T3 明细 12 行、附件数与实绩一致，冒烟对账 7/7 平）。
 
 ## v2.1.0 (2026-12-15)
 
@@ -23,7 +29,9 @@
 **表单 profile 框架（单据类型扩展起步）**
 - `config.json → formProfiles`：`earlyProject`（status=tested，T1–T7 实测）与 `travelExpense`（差旅费报销单，status=scaffold 骨架）。**scaffold 表单 gen_fill/gen_verify/gen_patch 直接拒绝执行**，防止字段 ID 猜测填报；实测补齐 profile 后把 status 改 tested 即可启用。
 
-**兼容性**：数据契约不变；14 项冒烟断言在 DSL+数据外置改造后全部通过；gen_v4 产物 69867 字节 node 校验通过。回滚：git tag v2.0.0 或 versions/ 下的 v2.0.0 zip。
+**兼容性**：数据契约不变；14 项冒烟断言在 DSL+数据外置改造后全部通过；gen_v4 产物 69867 字节 node 校验通过。回滚：git tag `expclaim-v2.0.0` 或 versions/ 下的 v2.0.0 zip。
+
+**tag 命名空间**：skill 版本 tag 改用 `expclaim-v*` 前缀（expclaim-v2.0.0 / expclaim-v2.1.0），与 BrainHub 远程仓的 v1.x/v2.x tag 线隔离，避免同仓共存时撞名误指。
 
 ## v2.0.0 (2026-12-15)
 

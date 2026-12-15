@@ -22,7 +22,9 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b",
+  "excluded": true,
+  "excludedNote": "红线抬头（上海示例建筑）2026-12-15 规则：绝不进 EKP"
  },
  {
   "no": "26000000000000000041",
@@ -47,7 +49,9 @@
   "cities": [
    "滨城"
   ],
-  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b"
+  "invTypeId": "e0cba431c3c125b272a5ad6b78a1831b",
+  "excluded": true,
+  "excludedNote": "红线抬头（上海示例建筑）2026-12-15 规则：绝不进 EKP"
  },
  {
   "no": "26000000000000000044",

@@ -26,6 +26,7 @@ CFG = common.config()
 STD = CFG['standard']
 FT = set(STD['hotelCap']['firstTier'])            # 住宿封顶一档城市
 EXCAT = set(CFG['excludedCategories'])            # 业务招待费整类不进系统
+BLOCKED = CFG.get('blockedSellers', {}).get('list', [])   # 红线抬头：绝不进 EKP
 ITEMS = {k: (v['itemName'], v['itemId']) for k, v in CFG['expenseItems'].items()}
 MATCHERS = CFG['voucherMatchers']                 # 佐证配对 DSL 规则
 
@@ -99,6 +100,12 @@ def auto_dates(inv):
     return (ds[0], ds[-1]) if ds else ('', '')
 
 
+def is_blocked(o):
+    """抬头红线：销方名称或文件名含 blockedSellers 字样即命中（防 seller 字段缺失漏网）"""
+    s = (o.get('seller') or '') + ' ' + (o.get('_source') or '')
+    return any(b in s for b in BLOCKED)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--trips', default='', help='trips.json 路径（行程表头日期），缺省自动推导')
@@ -131,6 +138,10 @@ def main():
                 vouchers.append(o)
                 continue
             if o.get('excluded') or o.get('category') in EXCAT:
+                continue
+            if is_blocked(o):
+                print('🚫 [%s] %s 抬头命中红线发票（blockedSellers），不入明细不传附件：票号%s 卖家%s 金额%s'
+                      % (t, o.get('_id'), o.get('no'), o.get('seller') or '(空，按文件名判定)', o.get('amount')))
                 continue
             cs = o.get('cities') or []
             city = next((c for c in cs if c in FT), cs[0] if cs else '')

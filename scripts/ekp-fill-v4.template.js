@@ -43,6 +43,10 @@
   // 费用类别 -> EKP 费用类型名(默认值,可在面板改); itemId 另由学习映射补齐
   // 业务招待费类票据(餐饮/其他)一律不进报销系统:不填明细、不传附件
   const EXCLUDE_CATS = new Set(CFG.excludedCategories);
+  // 红线发票：抬头（销方/文件名）含这些字样的绝不填进 EKP（规则 2026-12-15）
+  const BLOCKED_SELLERS = (CFG.blockedSellers && CFG.blockedSellers.list) || [];
+  const isBlockedSeller = inv => BLOCKED_SELLERS.some(s =>
+    (inv.seller || '').indexOf(s) >= 0 || (inv._source || '').indexOf(s) >= 0);
 
   // ===== 出差补贴(标准读 config.json)=====
   const SUBSIDY = {
@@ -181,7 +185,8 @@
     if (!begin || !end) { state.selected = []; return []; }
     let pool = state.invoices.filter(inv => {
       const d = normDate(inv.date);
-      return d && d >= begin && d <= end && !inv.needsReview && !inv.excluded && !EXCLUDE_CATS.has(inv.category);
+      return d && d >= begin && d <= end && !inv.needsReview && !inv.excluded
+        && !EXCLUDE_CATS.has(inv.category) && !isBlockedSeller(inv);
     });
     const tids = [...new Set(pool.map(i => i.tripId).filter(Boolean))];
     if (tids.length > 1) {
@@ -256,8 +261,8 @@
       fdBillCompany: inv.seller || '',
       fdBeginDate: normDate(inv.date),
       fdEndDate: normDate(inv.date),
-      fdStartPlace: STD.homeCity,   // 用户规则:所有明细行出发地都填出发城市(带星号必填)
-      fdArrivalPlace: STD.homeCity, // 用户规则:所有明细行到达地都填出发城市(带星号必填)
+      fdStartPlace: STD.homeCity,   // 规则:所有明细行出发地都填出发城市(带星号必填)
+      fdArrivalPlace: STD.homeCity, // 规则:所有明细行到达地都填出发城市(带星号必填)
       // 用途(摘要)=费用类型名称(用户 2026-12-15 定稿样式:呈报表里每行用途与费用类型一致,带星号必填);
       // 实际使用人=报销人本人,从页面字段读取
       fdUse: itemName,
@@ -364,7 +369,7 @@
         fdStandardMoney: amt, fdInvoiceMoney: '', fdBillCompany: '',
         fdTaxMoney: '', fdTaxRate: '', fdNotTaxMoney: '',
         beginDate: state.period.begin, endDate: state.period.end,
-        startPlace: STD.homeCity, arrivalPlace: STD.homeCity,   // 补贴行出发地/到达地都填出发城市(用户规则)
+        startPlace: STD.homeCity, arrivalPlace: STD.homeCity,   // 补贴行出发地/到达地都填出发城市(规则)
         realUserId: state.claimantId || '', realUserName: state.claimantName || '',
         use: SUBSIDY.remark,
         fdInvoiceType: SUBSIDY.invoiceTypeId,   // 发票类型=无需发票的特殊情形
@@ -385,11 +390,11 @@
       } catch (e) { console.error('[EKP-V4] 补贴行填充失败', e); }
     }
 
-    // 附件(张)=正式发票数量(用户规则:按发票张数填,不含佐证,也不含补贴行)
+    // 附件(张)=正式发票数量(规则:按发票张数填,不含佐证,也不含补贴行)
     const attNumField = document.querySelector('input[name="fdAttNumber"]');
     if (attNumField) attNumField.value = String(formal.length);
 
-    // 收款金额=合计申请金额(用户规则)。合计=明细行本币金额(fdStandardMoney)之和,含补贴行
+    // 收款金额=合计申请金额(规则)。合计=明细行本币金额(fdStandardMoney)之和,含补贴行
     let grand = 0;
     document.querySelectorAll('[name^="fdExpenseProjectDetailForms["][name$="].fdStandardMoney"]').forEach(el => {
       grand += parseFloat(el.value) || 0;

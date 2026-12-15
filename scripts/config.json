@@ -22,6 +22,10 @@
     "其他": { "itemId": "e057a23bde732696b5a86fd647397487", "itemName": "差旅费-其他" }
   },
   "excludedCategories": ["餐饮", "餐饮费", "其他", "业务招待费"],
+  "blockedSellers": {
+    "list": ["上海示例建筑"],
+    "note": "规则 2026-12-15：抬头（销方名称或文件名）含这些字样的发票绝对不进 EKP（不填明细、不传附件、不计附件数），体检直接 ERROR 阻塞。匹配范围=seller + _source 文件名，防卖家字段缺失漏网"
+  },
   "invoiceTypeIds": {
     "zyDZ": "e0f51568a2ba836283491049ec835e16",
     "zyZZ": "e0fa7be7f9872af0781096bbe5bb18ca",

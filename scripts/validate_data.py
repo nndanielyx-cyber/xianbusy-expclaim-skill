@@ -19,7 +19,8 @@ from collections import Counter
 
 import common
 
-BASE = common.BASE
+CFG = common.config()
+BLOCKED = CFG.get('blockedSellers', {}).get('list', [])
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 
@@ -57,6 +58,12 @@ def main():
         if o.get('category') == '住宿费' and not o.get('isVoucher') and not o.get('excluded') \
                 and not int(o.get('nights') or 0):
             errs.append('E4 %s 住宿票缺 nights，封顶无法计算' % rid)
+        if not o.get('isVoucher') and not o.get('excluded') and BLOCKED:
+            blob = (o.get('seller') or '') + ' ' + (o.get('_source') or '')
+            hit = next((b for b in BLOCKED if b in blob), None)
+            if hit:
+                errs.append('E6 %s 抬头命中红线发票（含「%s」），绝不进 EKP——请核实后标记 excluded=true 或移出数据'
+                            % (rid, hit))
         if not o.get('isVoucher') and not o.get('excluded') and o.get('no'):
             seen_no[str(o['no'])] += 1
         if (o.get('excluded') or o.get('isVoucher')) and o.get('amount'):

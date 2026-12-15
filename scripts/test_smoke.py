@@ -73,7 +73,13 @@ def main():
         for r in p['rows']:
             assert r['invTypeId'], '%s 行缺发票类型ID' % r['id']
 
-    print('[3/3] 14 项断言全部通过：封顶/补贴/晚数修正/剔除/佐证配对/发票类型 与实测一致')
+    # 红线抬头：上海示例建筑绝不进 EKP（p001/p002 T3 两张，2026-12-15 规则）
+    all_rows = [r for p in plan.values() for r in p['rows']]
+    assert not any('示例建筑' in (r['seller'] or '') or '示例建筑' in (r['src'] or '') for r in all_rows), \
+        '红线发票（上海示例建筑）混入了明细！'
+    assert not any(r['id'] in ('p001', 'p002') for r in all_rows), 'p001/p002 红线票进入计划明细'
+
+    print('[3/3] 15 项断言全部通过：封顶/补贴/晚数修正/剔除/红线抬头/佐证配对/发票类型 与实测一致')
     print('SMOKE OK')
 
 if __name__ == '__main__':

@@ -158,7 +158,7 @@ fdApprovedTotalMoney, fdStartPlace1, fdArrivalPlace1
 
 ## 十、附件上传机制与规则（2026-12-15 用户明确 + 源码核实）
 
-### 用户规则（硬要求）
+### 规则（硬要求）
 1. **佐证材料附在发票里，和发票一起提交，不用单独页面**：登机凭证、行程单、入住证明、验车单、订单结算单等佐证，要作为**对应发票明细行的行级附件**随该发票一起提交；**不传到单据底部独立的通用附件区**（`attachment`/`fdExpenseAtt` 单据级区）。
 2. **业务招待费整类不进报销系统**：餐饮/餐饮费/其他 类别的票不填明细、**不上传任何文件**（选票源头即排除）。
 3. **加油费/通行费/租车费归"差旅费-交通"**（不再归"车辆使用费"）。
@@ -246,7 +246,7 @@ fdApprovedTotalMoney, fdStartPlace1, fdArrivalPlace1
 - `_updateinput.json`：调用各对象 updateInput 写 attachmentIds。
 - 账号密码登录后 state 存 `_ekp_login_state.json`。
 
-## 十二、发票金额/税额口径与用户规则补充（2026-12-15）
+## 十二、发票金额/税额口径与规则补充（2026-12-15）
 
 ### 用户明确规则
 1. **实际使用人 = 报销人本人**，填姓名 + 对应 userId。页面来源：`input[name=fdClaimantName]`（姓名，如"尹贤"）、`input[name=docCreatorId]`（ID，如 e008ca20faf707bc3ca8dcefa0c4b064）。
@@ -267,7 +267,7 @@ fdApprovedTotalMoney, fdStartPlace1, fdArrivalPlace1
 - 脚本 `FS_SetDetailValue(r, obj)` 一次写入：`fdStandardMoney`(总额)、`use`、`fdInvoiceType`、`fdRemarks`、`itemId/itemName`、`beginDate/endDate`、`startPlace`(上海)、`arrivalPlace`(上海)、`realUserId/realUserName`。
 - ⚠ 注意：普通发票行的用途(fUse)仍按旧规则留空；「用途填出差补贴」只适用于补贴行。
 
-### 住宿费标准封顶（用户规则 2026-12-15）
+### 住宿费标准封顶（规则 2026-12-15）
 - 标准：北上广深 ≤500 元/人/晚（含500）、其他城市 ≤400（含400）。判定 `发票金额÷晚数 > 标准` 才算超标。
 - 晚数取发票正文「天N/间N/入离日期」，已逐票核实写入 `invoices_full.json` 的 `nights` 字段（19 张住宿票）。gen_v4.py 把 `nights/cities` 带进内嵌数据。
 - 超标时：`fdStandardMoney`（本币报销额，进合计）= 标准×晚数；`fdNotTaxMoney`=封顶额−税额；票面三金额 `fdInvoiceMoney/fdTotalAmount/fdAmountTax` 仍填实际，`fdTaxMoney/fdTaxAmount` 按票面。超标差额自付。
@@ -294,8 +294,8 @@ fdApprovedTotalMoney, fdStartPlace1, fdArrivalPlace1
 - 附件：住宿1、滴滴A2(发票+行程单)、滴滴B2(发票+行程单)、高铁各1，共8个。
 - V4 脚本已固化：用途留空、实际使用人从页面自动读取、发票实体价税合计/税额字段补齐。
 
-## 十三、附件张数字段（2026-12-15 用户规则）
+## 十三、附件张数字段（2026-12-15 规则）
 - 字段 `input[name=fdAttNumber]`（附件(张)），校验 `digits min(1) maxLength(4)`。
-- **用户规则：附件数量按发票张数填写**（不含佐证图片/行程单）。即 附件(张) = 正式发票数量 = 明细行数。
+- **规则：附件数量按发票张数填写**（不含佐证图片/行程单）。即 附件(张) = 正式发票数量 = 明细行数。
 - T1：6 张正式发票 → fdAttNumber=6（实际行级附件文件 8 个 = 6 发票 + 2 滴滴行程单佐证，佐证不计入此数）。
 - V4 脚本：fillDetail 末尾 `attNumField.value = formal.length`。
