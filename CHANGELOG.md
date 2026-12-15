@@ -8,6 +8,17 @@
 
 版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
 
+
+## v2.1.0-public.1 (2026-12-15)
+
+- 公开脱敏版：由私有仓 v2.1.0 脱敏而来（脱敏清单见 脱敏说明.md）
+- 修复：test_smoke.py `--data` 现已透传 validate_data/gen_plan（此前仅本进程生效）
+- 新增：`sample-data/` 虚构演示数据集，开箱跑通 14 项冒烟断言（SMOKE OK）
+- 占位：EKP 域名/内部 ID/发票号/城市全部虚构，适配步骤见 README
+
+# CHANGELOG — xianbusy-expclaim-skill
+
+版本号遵循语义化：主版本=流程/字段口径变化，次版本=新能力，修订号=修 bug。**每次升级：改 SKILL.md frontmatter 的 version → 本文件加条目 → 重打 zip（版本化命名）→ 本地 git commit + tag → 资料库覆盖「latest」节点。**
 ## v2.1.1 (2026-12-15)
 
 **红线抬头规则（用户 2026-12-15 晚下达）**
