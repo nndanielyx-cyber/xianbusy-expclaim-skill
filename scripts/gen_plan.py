@@ -27,6 +27,8 @@ STD = CFG['standard']
 FT = set(STD['hotelCap']['firstTier'])            # 住宿封顶一档城市
 EXCAT = set(CFG['excludedCategories'])            # 业务招待费整类不进系统
 BLOCKED = CFG.get('blockedSellers', {}).get('list', [])   # 红线抬头：绝不进 EKP
+BUYERS = STD.get('buyerNames', [])                        # 购买方硬性条件：抬头必须是示例院
+REQ_BUYER_TAX = STD.get('requiredBuyerTaxId', '')
 ITEMS = {k: (v['itemName'], v['itemId']) for k, v in CFG['expenseItems'].items()}
 MATCHERS = CFG['voucherMatchers']                 # 佐证配对 DSL 规则
 
@@ -133,16 +135,63 @@ def main():
         if not begin or not end:
             print('[%s] 警告：无票据日期且未提供 trips.json，跳过补贴行计算' % t)
         rows, vouchers = [], []
+        # 冲销（红字/负数票）处理（规则 2026-12-16，2026-12-16 修订）：
+        # 红字票本身永不入单；只额外处理其票面备注指定的被红冲蓝字（creditOf）——
+        #   全额红冲（|红字|≥蓝票）→ 两者均不入；部分红冲 → 蓝票按净额计入；
+        #   被红冲蓝字不在收集范围（如红冲后换开新蓝票的场景）→ 无需配对剔除，
+        #   换开蓝票按净值正常计入。不再与同额正票盲目配对（T3 曾因此整对误删）。
+        def _is_credit(o):
+            if o.get('credit') is True:
+                return True
+            try:
+                return float(o.get('amount') or 0) < 0
+            except Exception:
+                return False
+
+        credits = [o for o in inv if not o.get('isVoucher') and not o.get('excluded')
+                   and o.get('category') not in EXCAT and not is_blocked(o) and _is_credit(o)]
+        skip_no = set()
+        net_map = {}   # no -> 净额（部分红冲时覆盖蓝票 claim）
+        for c in credits:
+            skip_no.add(str(c.get('no')))
+            ca = abs(float(c.get('amount') or 0))
+            cf = str(c.get('creditOf') or '')
+            tgt = next((o for o in inv if str(o.get('no')) == cf and str(o.get('no')) not in skip_no), None)
+            if not tgt:
+                print('➖ [%s] 红字票 %s（¥%.2f）不入；被红冲蓝字 %s 不在收集范围，换开蓝票按净值计入'
+                      % (t, c.get('no'), ca, cf or '未注明'))
+                continue
+            ta = float(tgt.get('amount') or 0)
+            if ca >= ta - 0.005:
+                skip_no.add(cf)
+                print('➖ [%s] 红字票 %s 按票面备注冲销蓝字 %s（¥%.2f ↔ ¥%.2f），两者均不入'
+                      % (t, c.get('no'), cf, ta, ca))
+            else:
+                net_map[cf] = round(ta - ca, 2)
+                print('➖ [%s] 部分红冲：%s 按 ¥%.2f 计入（原 ¥%.2f − 冲销 ¥%.2f）'
+                      % (t, cf, ta - ca, ta, ca))
         for o in inv:
             if o.get('isVoucher'):
                 vouchers.append(o)
                 continue
             if o.get('excluded') or o.get('category') in EXCAT:
                 continue
+            if str(o.get('no')) in skip_no:
+                continue
             if is_blocked(o):
                 print('🚫 [%s] %s 抬头命中红线发票（blockedSellers），不入明细不传附件：票号%s 卖家%s 金额%s'
                       % (t, o.get('_id'), o.get('no'), o.get('seller') or '(空，按文件名判定)', o.get('amount')))
                 continue
+            # 购买方抬头硬性条件（规则 2026-12-16）：留下的一定是示例院+税号
+            buyer = str(o.get('buyer') or '')
+            if buyer and buyer not in BUYERS:
+                print('🚫 [%s] %s 购买方抬头非示例院（%s），硬性条件不入：票号%s 金额%s'
+                      % (t, o.get('_id'), buyer, o.get('no'), o.get('amount')))
+                continue
+            if not buyer and not o.get('isVoucher') and not o.get('manual'):
+                # manual 票无电子票面，补录动作本身即人工确认，不再告警
+                print('⚠ [%s] %s 购买方未识别（扫描件/票面缺区块），请人工核对抬头是否示例院：票号%s'
+                      % (t, o.get('_id'), o.get('no')))
             cs = o.get('cities') or []
             city = next((c for c in cs if c in FT), cs[0] if cs else '')
             n = int(o.get('nights') or 0)
@@ -152,7 +201,12 @@ def main():
                 cap = STD['hotelCap']['first'] if city in FT else STD['hotelCap']['other']
                 over = amt / n > cap          # 等于标准合规
                 claim = round(cap * n, 2) if over else amt
+            if str(o.get('no')) in net_map:   # 冲销净额覆盖（净值=正票−冲销票）
+                claim = net_map[str(o.get('no'))]
+                over = False
             remark = ('一人一间%d晚' % n) if o.get('category') == '住宿费' else ''
+            if o.get('manual'):   # 手撕/人工机打等补录票，行上留痕便于页面复核（2026-12-16）
+                remark = (remark + ' ' if remark else '') + '手工补录'
             cat = o.get('category', '')
             item, itemId = ITEMS['住宿' if '住宿' in cat else '交通']
             rows.append({

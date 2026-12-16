@@ -18,19 +18,32 @@
 
 ## 一、浏览器通道（前置）
 
+**推荐入口：`run_eval.py`（v2.2 起的 eval 安全包装）**——JS 从文件读、直接 HTTP POST，无双层 JSON 转义问题；探活带重试并区分三种失败态；`--win` 自动包目标窗口上下文（断连显式报错，绝不静默）：
+
+```bash
+RE="C:/Users/ql-73-yin-x/.workbuddy/skills/xianbusy-expclaim-skill/scripts/run_eval.py"
+PY="C:/Users/ql-73-yin-x/.workbuddy/binaries/python/versions/3.13.12/python.exe"
+"$PY" "$RE" probe --port 8753                 # 探活：exit 0 活 / 2 服务未起 / 3 通道异常
+"$PY" "$RE" js @前的js文件.js --port 8753      # 执行 JS 文件（内容含 &&/引号无风险）
+"$PY" "$RE" js 步骤文件.js --win WIN_T2        # 在 __WIN_T2 窗口上下文执行；断连 exit 3 报「通道断连」
+"$PY" "$RE" js 步骤文件.js --out 结果.json     # 完整响应另存
+```
+
+底层直连方式（run_eval 覆盖不到的场景才用）：
+
 ```bash
 AG="C:/Users/ql-73-yin-x/.workbuddy/skills/browser-agent/scripts/browser_agent.py"
-PY="C:/Users/ql-73-yin-x/.workbuddy/binaries/python/versions/3.13.12/python.exe"
 "$PY" "$AG" call eval "@C:/abs/path/params.json" --port 8753   # 复杂 js 一律 @文件 传参
 "$PY" "$AG" call goto '{"url":"...","wait":"domcontentloaded"}' --port 8753
 "$PY" "$AG" call screenshot '{"path":"...","full":true}' --port 8753
 ```
 
-硬性经验（踩过的坑）：
-- **浏览器已开时绝不能再 launch 新实例**。先 eval 探活（`document.title`），失败才考虑重开；重开必须带 `storage_state`（登录态文件 `_ekp_login_state.json`）。
-- 原 page 跟踪的标签页被用户关闭后控制通道即断，**无法重连**——需在新实例里按流程重建。
-- JSON 里内嵌含 `&&`/引号的 js 会转义失败：统一走 `@文件.json`。
-- 直接 `window.open(url)` 在 eval 上下文会被弹窗拦截；正确做法见下节。
+硬性经验（踩过的坑；v2 起 browser-agent 已内置 tabs/switch_tab/new_tab/wait_for/attach，多数坑已根治）：
+- **浏览器已开时绝不能再 launch 新实例**——工具层已有护栏（重复 launch 直接拒绝）。先用 `run_eval.py probe` 或 `call tabs` 探活；对已开的浏览器用 `call attach '{"cdp":"http://127.0.0.1:9222"}'` 接管（需浏览器带 --remote-debugging-port 启动，close 只断连不关它）。
+- 跟踪的标签页被用户关闭：v2 前通道即断无法恢复；**v2 后用 `call tabs` + `call switch_tab '{"index":N}'` 切到别的页即可继续**，不必重开浏览器。
+- 多窗口开窗：优先 `call new_tab '{"url":"..."}'`（浏览器 API 级，无弹窗拦截问题）；仍用 `__WIN_Tx` 全局引用模式时，老坑记录如下——直接 `window.open(url)` 在 eval 上下文会被拦截，需先开 about:blank 再由控制台页 `location.assign`。
+- JSON 里内嵌含 `&&`/引号的 js 会转义失败：统一走 `run_eval.py js 文件.js`（HTTP 直连，无转义）或 `@文件.json`。
+- 异步等待：暂存后、附件组件初始化等场景用 `call wait_for '{"text":"您的操作已成功","timeout":8000}'` 或 js 条件，**不要盲 sleep**。
 
 ## 二、多窗口管理（用户填表头模式）
 

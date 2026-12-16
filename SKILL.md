@@ -1,11 +1,11 @@
 ---
 name: xianbusy-expclaim-skill
-version: 2.1.4
+version: 2.2.0
 description: 差旅报销全流程（阶段一整理发票 + 阶段二 EKP 填报），两阶段可独立执行也可一条龙。当用户说「整理发票」「发票整理」「按行程归档」「识别发票」「核对佐证」时执行阶段一：把一批报销发票/票据（PDF/图片）整理成结构化数据并按出差行程归档，配对佐证材料。当用户说「填写报销」「报差旅」「EKP 报销」「填报销单」「暂存报销单」时执行阶段二：按行程把发票明细填入 EKP 报销系统（ekp.example.com）、上传行级附件并暂存，提交由用户本人核对后点击。若用户说「报销一条龙」则两阶段连跑。
 agent_created: true
 ---
 
-# 差旅报销一条龙（xianbusy-expclaim-skill v2.1.4）
+# 差旅报销一条龙（xianbusy-expclaim-skill v2.2.0）
 
 > 版本与回滚：见 `CHANGELOG.md`。改标准只改 `scripts/config.json`；升级前先看变更日志，出问题按日志回滚到旧版 zip / git tag。
 
@@ -129,6 +129,9 @@ agent_created: true
 - `scripts/gen_plan.py` — 生成 `fill_plan.json`（明细行+佐证 DSL 配对+补贴行+住宿封顶）。行程日期可传 `--trips trips.json`，缺省按票据业务日期 min~max 自动推导；票据根目录 `--root`（默认 `示例票据/2026下半年`）。
 - `scripts/gen_fill.py` — 把 fill_plan 每趟生成 5 个 eval 指令文件，输出到 `<数据目录>/gen/`。
 - `scripts/gen_verify.py` — 暂存后对账：生成 `_verify_T*.json`，读回窗口明细与 fill_plan 逐行比对，mismatches=[] 即对平。
+- `scripts/gen_asserts.py` — 冒烟断言自动生成：暂存+对账验收通过后，把当前 fill_plan 冻结成 `asserts_batch.json`；之后 `test_smoke.py --asserts` 数据驱动回归，新批次不用手写断言。
+- `scripts/backfill_seller.py` — 存量数据销方回填：从票面文本/文件名回填缺失 seller（宁缺勿错：销售方区块优先、购买方剔除、唯一候选才可信）。
+- `scripts/release.py` — 发版一键流水线：编译→冒烟→纯净检→CHANGELOG 防漏记闸门→版本号→双 zip（含泄漏断言）→git commit+tag；`--dry-run` 预演。
 - `scripts/gen_patch.py` — 草稿局部修补：按发票号/行号定位改字段、重算收款金额/附件张数，附暂存指令。
 - `scripts/gen_v4.py` — 把数据+config 内嵌进油猴模板生成 `ekp-fill-v4.user.js`，自动推导缺失 invTypeId（低置信告警）。
 - `scripts/ekp-fill-v4.template.js` — 油猴脚本模板（面板 UI、选票、填明细、附件上传、补贴行、住宿封顶）。
@@ -185,9 +188,23 @@ PY="C:/Users/ql-73-yin-x/.workbuddy/binaries/python/versions/3.13.12/python.exe"
 
 - 业务招待费整类不进系统、不传任何文件；加油/通行/租车归「差旅费-交通」。
 - 🚫 **红线抬头**：发票抬头（销方名称或文件名）含「上海示例建筑」等 blockedSellers 字样的**绝对不进 EKP**——不填明细、不传附件、不计附件数（规则 2026-12-15）。四道防线：validate_data E6 阻塞、gen_plan 跳过并打印🚫、油猴面板选票过滤、冒烟断言。名单在 `config.json → blockedSellers`，新增黑名单只改那里。
+- 🚫 **购买方抬头硬性条件**（规则 2026-12-16）：留下的发票购买方**一定是「示例大学建筑设计研究院(集团)有限公司」，税号 91310000MA1EXAMPLE0**（`config.json → standard.buyerNames + requiredBuyerTaxId`）。识别用标记法（票面同时出现抬头+税号才算合规；`名称:个人` 判为个人；dzfp 文件名第二段可能是销售方也可能是购买方，**一律不作判定依据**）；判不出留空由 gen_plan 打 ⚠ 请人工核对。buyer 已识别但非示例院 → validate_data E7 阻塞、gen_plan 🚫 剔除。
+- ➖ **冲销类票据不入报销单，只取净值**（规则 2026-12-16，同日邮箱复核修订）：红字票（`credit=true` 或金额为负）本身永不入单；只处理票面备注指定的被红冲蓝字（`creditOf`）——全额红冲两者均不入，部分红冲按净额计入，creditOf 不在收集范围（红冲后换开新蓝票）则换开蓝票按净值正常计入。**不得与同额正票盲目配对**。负号解析已修复（取价税合计小写行含负号），但 OCR 仍可能丢符号，`credit` 人工标记保留为复核入口。
 - 核销项目名称 = 表头报销内容（`docContent` → `fsExpenseRelateProDetail_Form[0].fdProjectName`）。
+- ✏ **人工增补口子（2026-12-16）**：市面仍有手撕定额票/人工机打票/出租车手撕票等无电子链路的票，暂存前后的增补路径：
+  1. **主路径（推荐）**：手工票照 `invoices_schema.json` 的 manual=true 模板补进数据（或用 `add_manual.py --trip --category --amount --date --seller --note` 一条命令补录，自动分配 mNNN、记 added 留痕）→ gen_plan（行 remark 自动带「手工补录」痕迹）→ gen_fill **全量重新暂存**（fillA 第一步清行再逐行重填，安全覆盖旧草稿）→ 重新对账。
+  2. **页面兜底**：暂存后的 EKP 表单本身就是可编辑网页，人工直接在页面上改金额/加行/删行都允许；工具不锁定、不自动覆盖、提交永远由用户本人点击。小修用 `gen_patch.py --row/--invoice --set 别名=值 --recalc-payment` 定点改。
+  3. **数据留痕（必须）**：页面/工具的人工改动要回流数据，否则下次全量重新暂存会冲掉：
+     - `gen_patch --invoice X --set date=... --set invMoney=...` 生成指令的同时在记录 `_patchLog` 记 **pending**；页面执行成功后跑 `gen_patch --trip T* --invoice X --mark-applied` 落账（同步 date→date、invoiceNumber→no、invMoney→amount、invTax→tax）；claim/用途/地点等与票面解耦的字段只留痕不回写；
+     - 页面直接手改的行，跑 `gen_verify --only T*` 对账列差异，用 `add_manual.py` 补录新行、改字段则照上条留痕；
+     - 数据是唯一事实源：**重新暂存前 gen_verify 必须对平**。
+  4. **红线不豁免**：手工增补的行同样受购买方抬头/招待费/红线卖家硬规则约束——手工票照票面核对抬头是示例院才补录。
 - 明细行出发地/到达地一律填「上海」；普通发票行用途=费用类型名称；补贴行用途=出差补贴。
 - 金额口径：报销额=价税合计；有单列税的票填税额，无单列税的留空。
+- 💰 **不含税/税额口径（用户 2026-12-16 定稿）**：发票分两类——
+  1. **有单列「不含税金额+税额」的票**（数电专票/普票、增值税发票等）：`fdNotTaxMoney = 发票金额 − 票面税额`、`fdTaxMoney = 票面税额`，必须满足**不含税+税额=发票金额**；
+  2. **只有总额的票**（火车票/机票行程单/定额票/部分电子凭证等）：不虚拆税——`fdTaxMoney` 留空、`fdNotTaxMoney = 发票金额`。
+  ⚠ 限额行的坑：`notTax` 必须用**发票金额**减税额，不能用报销额（claim）减——T1 p014 实测踩坑（票 ¥498 限额报 ¥400，旧公式算出 371.81，正确 469.81）。公式已修入 gen_fill.py；validate/审计按两口径逐行比对（2026-12-16 全量 60 行：59 符合，1 处限额行已修并重新暂存）。
 - 住宿封顶：北上广深 500/人/晚、其他城市 400（含临界）；`金额÷晚数>标准` 才超标；超标时 `fdStandardMoney`=标准×晚数，票面三金额（fdInvoiceMoney/fdTotalAmount/fdAmountTax）保持实际；晚数取 `nights`（商家填错按实际修正，实测：北原两晚、云溪一晚）。
 - 发票类型挂在发票实体 `fsQksInvoiceEntity_Form[i].fdInvoiceType`，不在明细行。
 - 已剔除票（excluded=true）：不入明细、不计附件数、不传附件。

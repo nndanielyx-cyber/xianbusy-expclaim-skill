@@ -1,92 +1,143 @@
 {
-  "_comment": "报销标准与 ID 单一来源。gen_plan.py / gen_fill.py / gen_v4.py / ekp-fill-v4.template.js 全部读取本文件。改标准只改这里，勿改脚本。",
-  "version": "2.1.0",
-  "standard": {
-    "homeCity": "上海",
-    "subsidyPerDay": 100,
-    "subsidyLabel": "出差补贴",
-    "subsidyItemId": "e057a23bde732696b5a86fd647397487",
-    "subsidyItemName": "差旅费-其他",
-    "subsidyInvoiceTypeId": "e0cb9d9c6327494cb2fba382b1150ddd",
-    "subsidyInvoiceTypeText": "按规定无需发票的特殊情形",
-    "hotelCap": {
-      "firstTier": ["北京", "上海", "广州", "深圳"],
-      "first": 500,
-      "other": 400,
-      "note": "人均每晚，含临界（等于标准合规）；超标时 fdStandardMoney=标准×晚数，票面三金额保持实际"
-    }
-  },
-  "expenseItems": {
-    "住宿": { "itemId": "e0eb5962224941db230dcd2c1e0c1067", "itemName": "差旅费-住宿" },
-    "交通": { "itemId": "e0d3d407ba78f65ab9fd0f74af765e0d", "itemName": "差旅费-交通" },
-    "其他": { "itemId": "e057a23bde732696b5a86fd647397487", "itemName": "差旅费-其他" }
-  },
-  "excludedCategories": ["餐饮", "餐饮费", "其他", "业务招待费"],
-  "blockedSellers": {
-    "list": ["上海示例建筑"],
-    "note": "规则 2026-12-15：抬头（销方名称或文件名）含这些字样的发票绝对不进 EKP（不填明细、不传附件、不计附件数），体检直接 ERROR 阻塞。匹配范围=seller + _source 文件名，防卖家字段缺失漏网"
-  },
-  "invoiceTypeIds": {
-    "zyDZ": "e0f51568a2ba836283491049ec835e16",
-    "zyZZ": "e0fa7be7f9872af0781096bbe5bb18ca",
-    "ptDZ": "e0cba431c3c125b272a5ad6b78a1831b",
-    "ptZZ": "e0243c3793ba7bb5f532aac0d9cc9135",
-    "ptDZlc": "e09d173e7139fd8373449225db0e8d60",
-    "hkxc": "e0c37b6a37a8a1d9b536b88772305e9b",
-    "tlDZ": "e04e1b8f169e75d60073c51fb184c05f",
-    "tltf": "e092bfbecc0eae491ee04359ced05af4",
-    "qtZZ": "e034f370b6bac6b05069257eeb573e89",
-    "glsk": "e03bc8047a88bcbc15ffdadcdeab4163",
-    "czDZ": "e02f0d390f6bab9c3721aba40341acc9"
-  },
-  "invoiceTypeNames": {
-    "zyDZ": "专用发票(电子)", "zyZZ": "专用发票(纸质)", "ptDZ": "普通发票(电子)",
-    "ptZZ": "普通发票(纸质)", "ptDZlc": "普通发票(电子)(列明乘客)", "hkxc": "航空行程单(电子)",
-    "tlDZ": "铁路客票(电子)", "tltf": "铁路客票(退票费)", "qtZZ": "其他发票(纸质)",
-    "glsk": "公路水路客票", "czDZ": "财政票据(电子)"
-  },
-  "voucherMatchers": [
-    {
-      "type": "tripSheet", "keywords": ["行程报销单"], "strategy": "didiAB",
-      "didiPattern": "滴滴电子发票",
-      "note": "滴滴行程报销单按文件名 A/B 后缀与同目录滴滴发票配对；无后缀则配同目录任意滴滴发票行"
-    },
-    {
-      "type": "stayCert", "keywords": ["入住证明", "入住凭证"], "strategy": "tailNum",
-      "tailRegex": "(\\d{4})\\.pdf$", "tailLen": 4,
-      "note": "入住证明按文件名尾号匹配含同尾号的住宿发票行；仅平台代开(platformIssued)的住宿票才要求入住证明"
-    },
-    {
-      "type": "boarding", "keywords": ["登机凭证"], "strategy": "byDate",
-      "attachCat": "机票",
-      "note": "登机凭证按佐证业务日期匹配同日期机票行；无同日期则配该趟首个未占用机票行"
-    },
-    {
-      "type": "rental", "keywords": ["租车"], "strategy": "toCat",
-      "attachCat": "租车费",
-      "note": "租车佐证（验车单/结算单）挂该趟租车费行；缺验车单是强制报告项"
-    }
+ "_comment": "报销标准与 ID 单一来源。gen_plan.py / gen_fill.py / gen_v4.py / ekp-fill-v4.template.js 全部读取本文件。改标准只改这里，勿改脚本。",
+ "version": "2.1.0",
+ "standard": {
+  "homeCity": "上海",
+  "buyerNames": [
+   "示例设计院（集团）有限公司",
+   "示例大学建筑设计研究院(集团)有限公司"
   ],
-  "voucherMatcherStrategies": {
-    "didiAB": "内置：源路径后缀 A/B 与发票文件名含 <didiPattern><后缀> 且同目录",
-    "tailNum": "内置：源路径正则 <tailRegex> 取尾号，匹配 src 含该尾号的行",
-    "byDate": "内置：佐证 date 匹配 attachCat 行的 date，回退首个未占用行",
-    "toCat": "内置：挂 attachCat 类别的第一行",
-    "_comment": "strategy 必须是内置实现之一；要加新策略需同步改 gen_plan.py 的 STRATEGIES"
+  "subsidyPerDay": 100,
+  "subsidyLabel": "出差补贴",
+  "subsidyItemId": "e057a23bde732696b5a86fd647397487",
+  "subsidyItemName": "差旅费-其他",
+  "subsidyInvoiceTypeId": "e0cb9d9c6327494cb2fba382b1150ddd",
+  "subsidyInvoiceTypeText": "按规定无需发票的特殊情形",
+  "hotelCap": {
+   "firstTier": [
+    "北京",
+    "上海",
+    "广州",
+    "深圳"
+   ],
+   "first": 500,
+   "other": 400,
+   "note": "人均每晚，含临界（等于标准合规）；超标时 fdStandardMoney=标准×晚数，票面三金额保持实际"
   },
-  "formProfiles": {
-    "earlyProject": {
-      "label": "前期项目报销-综合费用",
-      "status": "tested",
-      "testedOn": "2026-12-15 T1-T7 七张草稿暂存通过",
-      "notes": "字段ID与 JS 调用见 references/EKP表单字段地图.md 与 Agent直填通道.md；gen_plan/gen_fill/gen_v4 均按此 profile 工作",
-      "expenseItemsSource": "expenseItems"
-    },
-    "travelExpense": {
-      "label": "差旅费报销单",
-      "status": "scaffold",
-      "notes": "骨架占位：明细表名/字段ID/补贴科目均未实测。启用前先按 references/EKP表单字段地图.md 的取值方法在页面实测，补齐本 profile 并把 status 改为 tested；实测前 gen_* 脚本会拒绝按此表单填报",
-      "expenseItemsSource": "expenseItems"
-    }
+  "requiredBuyerTaxId": "91310000MA1EXAMPLE0"
+ },
+ "expenseItems": {
+  "住宿": {
+   "itemId": "e0eb5962224941db230dcd2c1e0c1067",
+   "itemName": "差旅费-住宿"
+  },
+  "交通": {
+   "itemId": "e0d3d407ba78f65ab9fd0f74af765e0d",
+   "itemName": "差旅费-交通"
+  },
+  "其他": {
+   "itemId": "e057a23bde732696b5a86fd647397487",
+   "itemName": "差旅费-其他"
   }
+ },
+ "excludedCategories": [
+  "餐饮",
+  "餐饮费",
+  "其他",
+  "业务招待费"
+ ],
+ "blockedSellers": {
+  "list": [
+   "上海示例建筑"
+  ],
+  "note": "规则 2026-12-15：抬头（销方名称或文件名）含这些字样的发票绝对不进 EKP（不填明细、不传附件、不计附件数），体检直接 ERROR 阻塞。匹配范围=seller + _source 文件名，防卖家字段缺失漏网"
+ },
+ "invoiceTypeIds": {
+  "zyDZ": "e0f51568a2ba836283491049ec835e16",
+  "zyZZ": "e0fa7be7f9872af0781096bbe5bb18ca",
+  "ptDZ": "e0cba431c3c125b272a5ad6b78a1831b",
+  "ptZZ": "e0243c3793ba7bb5f532aac0d9cc9135",
+  "ptDZlc": "e09d173e7139fd8373449225db0e8d60",
+  "hkxc": "e0c37b6a37a8a1d9b536b88772305e9b",
+  "tlDZ": "e04e1b8f169e75d60073c51fb184c05f",
+  "tltf": "e092bfbecc0eae491ee04359ced05af4",
+  "qtZZ": "e034f370b6bac6b05069257eeb573e89",
+  "glsk": "e03bc8047a88bcbc15ffdadcdeab4163",
+  "czDZ": "e02f0d390f6bab9c3721aba40341acc9"
+ },
+ "invoiceTypeNames": {
+  "zyDZ": "专用发票(电子)",
+  "zyZZ": "专用发票(纸质)",
+  "ptDZ": "普通发票(电子)",
+  "ptZZ": "普通发票(纸质)",
+  "ptDZlc": "普通发票(电子)(列明乘客)",
+  "hkxc": "航空行程单(电子)",
+  "tlDZ": "铁路客票(电子)",
+  "tltf": "铁路客票(退票费)",
+  "qtZZ": "其他发票(纸质)",
+  "glsk": "公路水路客票",
+  "czDZ": "财政票据(电子)"
+ },
+ "voucherMatchers": [
+  {
+   "type": "tripSheet",
+   "keywords": [
+    "行程报销单"
+   ],
+   "strategy": "didiAB",
+   "didiPattern": "滴滴电子发票",
+   "note": "滴滴行程报销单按文件名 A/B 后缀与同目录滴滴发票配对；无后缀则配同目录任意滴滴发票行"
+  },
+  {
+   "type": "stayCert",
+   "keywords": [
+    "入住证明",
+    "入住凭证"
+   ],
+   "strategy": "tailNum",
+   "tailRegex": "(\\d{4})\\.pdf$",
+   "tailLen": 4,
+   "note": "入住证明按文件名尾号匹配含同尾号的住宿发票行；仅平台代开(platformIssued)的住宿票才要求入住证明"
+  },
+  {
+   "type": "boarding",
+   "keywords": [
+    "登机凭证"
+   ],
+   "strategy": "byDate",
+   "attachCat": "机票",
+   "note": "登机凭证按佐证业务日期匹配同日期机票行；无同日期则配该趟首个未占用机票行"
+  },
+  {
+   "type": "rental",
+   "keywords": [
+    "租车"
+   ],
+   "strategy": "toCat",
+   "attachCat": "租车费",
+   "note": "租车佐证（验车单/结算单）挂该趟租车费行；缺验车单是强制报告项"
+  }
+ ],
+ "voucherMatcherStrategies": {
+  "didiAB": "内置：源路径后缀 A/B 与发票文件名含 <didiPattern><后缀> 且同目录",
+  "tailNum": "内置：源路径正则 <tailRegex> 取尾号，匹配 src 含该尾号的行",
+  "byDate": "内置：佐证 date 匹配 attachCat 行的 date，回退首个未占用行",
+  "toCat": "内置：挂 attachCat 类别的第一行",
+  "_comment": "strategy 必须是内置实现之一；要加新策略需同步改 gen_plan.py 的 STRATEGIES"
+ },
+ "formProfiles": {
+  "earlyProject": {
+   "label": "前期项目报销-综合费用",
+   "status": "tested",
+   "testedOn": "2026-12-15 T1-T7 七张草稿暂存通过",
+   "notes": "字段ID与 JS 调用见 references/EKP表单字段地图.md 与 Agent直填通道.md；gen_plan/gen_fill/gen_v4 均按此 profile 工作",
+   "expenseItemsSource": "expenseItems"
+  },
+  "travelExpense": {
+   "label": "差旅费报销单",
+   "status": "scaffold",
+   "notes": "骨架占位：明细表名/字段ID/补贴科目均未实测。启用前先按 references/EKP表单字段地图.md 的取值方法在页面实测，补齐本 profile 并把 status 改为 tested；实测前 gen_* 脚本会拒绝按此表单填报",
+   "expenseItemsSource": "expenseItems"
+  }
+ }
 }

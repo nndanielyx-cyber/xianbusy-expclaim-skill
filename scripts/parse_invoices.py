@@ -28,9 +28,11 @@ def ymd(y, m, d):
 
 
 class Parser:
-    def __init__(self, base_prefix='', home_pattern=r'上海|虹桥|浦东|沪'):
+    def __init__(self, base_prefix='', home_pattern=r'上海|虹桥|浦东|沪', buyers=(), req_tax=''):
         self.base_prefix = base_prefix.rstrip('/')
         self.HOME = re.compile(home_pattern)
+        self.buyers = [b for b in buyers if b]
+        self.req_tax = req_tax
 
     def category_of(self, orig):
         mapping = [
@@ -55,6 +57,32 @@ class Parser:
         if '验车单' in orig or '验车' in orig:
             return '还车验车单'
         return ''
+
+    # 公司后缀与标签词（seller 判定共用）
+    COMP_SUFFIX = r'(?:有限公司|酒店|宾馆|餐厅|旅行社|管理处|中心|商行|分公司|经营部|服务部)'
+    LABEL_WORDS = ('项目名称', '单位名称', '名称')
+
+    def _comp(self, name):
+        mm = re.match(r'(.+?%s)' % self.COMP_SUFFIX, name.strip())
+        return mm.group(1) if mm else ''
+
+    def seller_of(self, t, comps, buyers=()):
+        """销售方提取（宁缺勿错）：
+        1) 『销售方』区块名称行——捕获必须带公司后缀、不是标签词、也不是购买方；
+        2) 全文公司名列表剔除购买方——**唯一候选才返回**，多候选返回 ''（人工定）。"""
+        m = re.search(r'销\s*售\s*方[\s\S]{0,120}?名\s*称\s*[:：]?\s*([\u4e00-\u9fa5（）()]{2,40})', t)
+        if m:
+            c = self._comp(m.group(1))
+            if c and not any(w in c for w in self.LABEL_WORDS) \
+                    and not any(b and b[:6] in c for b in buyers):
+                return c
+        cands = []
+        for c in comps:
+            if any(b and (b[:8] in c or c[:8] in b) for b in buyers):
+                continue
+            if c not in cands:
+                cands.append(c)
+        return cands[0] if len(cands) == 1 else ''
 
     def extract(self, n, orig, txt):
         t = clean(txt)
@@ -81,29 +109,49 @@ class Parser:
             inv['date'] = ymd(*m.groups())
             inv['dateBasis'] = '开票日(待业务日覆盖)'
 
-        # 金额: 取所有 ¥/￥ 后数字的最大值 (价税合计通常为最大)
-        ys = re.findall(r'[¥￥]\s*([\d,]+\.?\d*)', t)
-        if ys:
-            vals = [num(x) for x in ys if num(x)]
-            try:
-                inv['amount'] = max(vals, key=float)
-            except Exception:
-                inv['amount'] = vals[-1]
+        # 金额: 优先价税合计（小写）行; 否则取 ¥/￥ 后数字中绝对值最大者 (价税合计通常最大)。
+        # 2026-12-16 修复: 捕获负号——红字发票 ¥-288.36 曾被当正数解析, 导致冲销对误判整对剔除。
+        m = re.search(r'价税合计[\s\S]{0,120}?（小写）\s*[¥￥]\s*(-?[\d,]+\.?\d*)', t)
+        if m:
+            inv['amount'] = num(m.group(1))
+        else:
+            ys = re.findall(r'[¥￥]\s*(-?[\d,]+\.?\d*)', t)
+            if ys:
+                vals = [num(x) for x in ys if num(x)]
+                try:
+                    inv['amount'] = max(vals, key=lambda v: abs(float(v)))
+                except Exception:
+                    inv['amount'] = vals[-1]
 
-        # 税额: 合计行 "¥金额 ¥税额" 或 "金额 税率 税额"
-        m = re.search(r'合\s*计\s*[¥￥]\s*[\d,]+\.?\d*\s*[¥￥]\s*([\d,]+\.?\d*)', t)
+        # 税额: 合计行 "¥金额 ¥税额" 或 "金额 税率 税额" (均允许负号, 红字票税额为负)
+        m = re.search(r'合\s*计\s*[¥￥]\s*-?[\d,]+\.?\d*\s*[¥￥]\s*(-?[\d,]+\.?\d*)', t)
         if m:
             inv['tax'] = num(m.group(1))
         else:
-            m = re.search(r'(\d+\.?\d*)\s*(?:%|不征税|免税)\s*(\d+\.?\d*)', t)
+            m = re.search(r'(-?\d+\.?\d*)\s*(?:%|不征税|免税)\s*(-?\d+\.?\d*)', t)
             if m:
                 inv['tax'] = num(m.group(2))
 
-        # 销售方: 公司名 (排除购买方, 取另一个)
+        # 红字(负数/红冲)发票识别: 票面"(负数)"标记或金额为负 (2026-12-16)
+        if '负数' in t or str(inv.get('amount', '')).startswith('-'):
+            inv['credit'] = True
+            m = re.search(r'被红冲蓝字数电发票号码[:：]?\s*(\d{15,22})', t)
+            if m:
+                inv['creditOf'] = m.group(1)
+
+        # 销售方: 公司名 (销售方区块名称行优先; 剔除购买方后唯一候选才可信)
         comps = re.findall(r'([\u4e00-\u9fa5（）()]{2,30}(?:有限公司|旅行社|酒店|餐厅|管理处|中心))', t)
-        comps = [c for c in comps if '示例大学' not in c and '建筑设计' not in c]
-        if comps:
-            inv['seller'] = comps[0]
+        inv['seller'] = self.seller_of(t, comps, self.buyers)
+
+        # 购买方抬头（硬性条件 2026-12-16: 必须为 buyerNames 抬头 + requiredBuyerTaxId 税号）。
+        # 标记法（宁缺勿错）: 票面同时出现要求抬头与税号 → 合规; 明确「名称:个人」→ 个人;
+        # dzfp 文件名第二段可能是销售方也可能是购买方, 一律不作判定依据。判不出留空待人工。
+        if self.req_tax and self.req_tax in t and any(b in t for b in self.buyers):
+            inv['buyer'] = '示例设计院（集团）有限公司'
+            inv['buyerTaxId'] = self.req_tax
+        elif re.search(r'名\s*称\s*[:：]\s*个人', t) or '个人（个人）' in t:
+            inv['buyer'] = '个人'
+            inv['buyerTaxId'] = ''
 
         # 业务日期 + 路线, 按类别 (机械提取, 需复核)
         if cat == '机票':
@@ -159,9 +207,12 @@ def main():
     ap.add_argument('--home', default=r'上海|虹桥|浦东|沪', help='出发城市正则')
     args = ap.parse_args()
 
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json'), encoding='utf-8'))
+    buyers = cfg.get('standard', {}).get('buyerNames', [])
+    req_tax = cfg.get('standard', {}).get('requiredBuyerTaxId', '')
     batch = os.path.join(os.path.abspath(args.workdir), '_batch')
     mp = json.load(open(os.path.join(batch, 'map.json'), encoding='utf-8'))
-    parser = Parser(args.base_prefix, args.home)
+    parser = Parser(args.base_prefix, args.home, buyers, req_tax)
     results = []
     for n, orig in sorted(mp.items()):
         md = os.path.join(batch, n.replace('.pdf', '.md'))

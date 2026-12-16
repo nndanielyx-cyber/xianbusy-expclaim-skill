@@ -70,7 +70,7 @@ FILL_TPL = """(function(){
     var ent=function(k){return wd.getElementsByName('fsQksInvoiceEntity_Form['+i+'].'+k)[0];};
     var e1=ent('fdInvoiceType'); if(e1){e1.value=row.invTypeId; fire(e1);}
     var e2=ent('fdRemarks');     if(e2){e2.value=row.remark; fire(e2);}
-    var e3=ent('fdAmountTax');   if(e3) e3.value=row.amt;
+    var e3=ent('fdAmountTax');   if(e3) e3.value=row.notTax;  /* 金额(不含税)=发票金额−税额；仅总额票 notTax=amt（2026-12-16 口径） */
     var e4=ent('fdTaxAmount');   if(e4) e4.value=row.tax;
     var e5=ent('fdTotalAmount'); if(e5) e5.value=row.amt;
   });
@@ -177,7 +177,11 @@ def build(t, p):
         rows.append({
             'itemId': r_['itemId'], 'itemName': r_['item'], 'no': r_['no'],
             'date': r_['date'], 'use': r_['item'], 'claim': '%.2f' % claim,
-            'amt': r_['amt'], 'tax': r_['tax'], 'notTax': '%.2f' % (claim - tax),
+            'amt': r_['amt'], 'tax': r_['tax'],
+            # 不含税 = 发票金额 − 票面税额（2026-12-16 用户口径：不含税+税额=发票金额；
+            # 限额行 claim≠amt 时旧公式 claim−tax 会算错——T1 p014 实测踩坑）。
+            # 票面只有总额的票（tax 空→0）不虚拆，不含税=发票金额。
+            'notTax': '%.2f' % (amt - tax),
             'remark': r_['remark'], 'invTypeId': r_['invTypeId'], 'files': files,
         })
     sub = {'itemId': SUB_ITEM['itemId'], 'itemName': SUB_ITEM['itemName'], 'no': '',
